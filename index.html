@@ -1340,6 +1340,26 @@ body.ios-pseudo-fs.show-ui .player-view-bottom{bottom:0!important}
     </div>
   </div>
 
+  <!-- BROWSER HELP -->
+  <div class="settings-section" id="acc-browser">
+    <div class="settings-section-header" onclick="toggleAccordion('acc-browser')">
+      <svg class="sec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M8 8h8v8H8z"/></svg>
+      <span class="settings-section-title" id="stBrowserSection">Browser Protection</span>
+      <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="settings-section-body">
+      <div class="settings-row" style="flex-wrap:wrap;gap:16px;">
+        <div class="settings-row-label" style="flex:1;min-width:220px;">
+          <span id="stBrowserDesc">Use a browser extension when available for smoother playback. If your browser does not support extensions, open WipeStream in Brave Browser.</span>
+          <small id="browserSupportHelp" style="display:block;margin-top:10px;color:var(--text3);font-size:0.82rem;line-height:1.5"></small>
+        </div>
+        <div class="settings-row-control" style="display:flex;flex-direction:column;gap:10px;align-items:flex-end;min-width:200px;">
+          <a id="browserSupportBtn" class="brave-cta" href="https://brave.com/download" target="_blank" rel="noopener" style="width:100%;text-align:center;">Install</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ABOUT -->
   <div class="settings-section" id="acc-about">
     <div class="settings-section-header" onclick="toggleAccordion('acc-about')">
@@ -1745,6 +1765,7 @@ async function fetchAnimeCharacters(title, year = '') {
 
 // ===== INIT =====
 async function init() {
+  history.replaceState({ view: 'page', page: 'home' }, '');
   restoreSettings();
   applyTranslations();
   await Promise.all([loadGenres(), loadTVGenres()]);
@@ -2633,7 +2654,7 @@ window.onpopstate = function(event) {
   const playerViewEl = document.getElementById('playerView');
   const isPlayerOpen = playerViewEl && playerViewEl.classList.contains('open');
   if (playerVisible || isPlayerOpen) {
-    closePlayer();
+    closePlayer(true);
     return;
   }
   // Close the topmost layer according to NAV_STACK
@@ -3257,13 +3278,15 @@ async function openPlayer() {
   pv.classList.add('open');
   document.body.style.overflow = 'hidden';
   playerVisible = true; // FIX BUG 1: set playerVisible=true so back button works
+  history.pushState({ view: 'player' }, '');
+  NAV_STACK.push({ type: 'player', zIndex: Number(pv.style.zIndex) });
 
   // Load stream
   await loadStream(id, type, 0, currentSeason, currentEpisode);
 }
 
 // Close dedicated player view
-function closePlayer() {
+function closePlayer(fromPopState = false) {
   // Exit pseudo-fs or native fullscreen before closing
   if (pseudoFsActive) exitPseudoFs();
   const fsEl = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement;
@@ -3272,15 +3295,31 @@ function closePlayer() {
     if (exitFs) exitFs.call(document).catch(()=>{});
   }
   const pv = document.getElementById('playerView');
+  if (!pv || !pv.classList.contains('open')) return;
+
   pv.classList.remove('open');
   // FIX: Reset z-index to base after closing so it doesn't block other layers
   pv.style.zIndex = '20000';
   document.getElementById('playerFrame').src = '';
+  stopAllMedia();
   playerVisible = false;
   const detailOpen = document.getElementById('detailPage').classList.contains('open');
   const actorOpen = document.getElementById('actorPage').classList.contains('open');
   document.body.style.overflow = (detailOpen || actorOpen) ? 'hidden' : '';
   unbindServerDropdownOutsideListener();
+
+  // Remove any player entry from NAV_STACK
+  for (let i = NAV_STACK.length - 1; i >= 0; i--) {
+    if (NAV_STACK[i].type === 'player') {
+      NAV_STACK.splice(i, 1);
+      break;
+    }
+  }
+
+  if (!fromPopState) {
+    _navClosingFromButton = true;
+    history.back();
+  }
 }
 
 // Legacy togglePlayer
@@ -3512,13 +3551,19 @@ function showPage(page, fromPopState = false) {
   document.querySelectorAll('.nav-settings-btn').forEach(l => l.classList.toggle('active', page === 'settings'));
 
   // Load data
+  // Close any open overlay/player before main page change.
+  const playerViewEl = document.getElementById('playerView');
+  if (playerViewEl && playerViewEl.classList.contains('open')) closePlayer(true);
+  if (document.getElementById('detailPage').classList.contains('open')) closeDetail(true);
+  if (document.getElementById('actorPage').classList.contains('open')) closeActor(true);
+
   if (page === 'movies' && !document.getElementById('moviesGrid').innerHTML) loadMovies();
   if (page === 'tv' && !document.getElementById('tvGrid').innerHTML) loadTV();
   if (page === 'anime') loadAnime();
   if (page === 'trending' && !document.getElementById('trendingGrid').innerHTML) loadTrending();
   if (page === 'toprated' && !document.getElementById('topratedGrid').innerHTML) loadTopRated();
   if (page === 'watchlist') renderWatchlist();
-  if (page === 'settings') { renderThemePresets(); renderLangGrid(); updateStorageStats(); initSettingsAccordion(); }
+  if (page === 'settings') { renderThemePresets(); renderLangGrid(); renderBrowserSupportSection(); updateStorageStats(); initSettingsAccordion(); }
 
   window.scrollTo(0, 0);
 }
@@ -4486,6 +4531,9 @@ const TRANSLATIONS = {
     stStorage:'Storage & Cache', stClearHistory:'Clear Search History', stClearWatchlist:'Clear Watchlist', stClearAll:'Clear All Data',
     stAbout:'About', stVersion:'Version 27.0 — Built with TMDB API',
     stAboutDesc:'WipeStream is a free movie and TV streaming discovery app powered by The Movie Database (TMDB). All content metadata is provided by TMDB. Streaming is provided by third-party embed servers.',
+    stBrowserSection:'Browser Protection', stBrowserDesc:'Use a browser extension when available for smoother playback. If your browser does not support extensions, open WipeStream in Brave Browser.',
+    browserBtnExtension:'Install uBlock Origin', browserBtnBrowser:'Open Brave Browser',
+    browserGuideExtension:'Your browser supports extensions — install uBlock Origin for ad blocking and smoother streaming.', browserGuideBrave:'Your mobile browser does not support extensions. Use Brave to block ads and trackers.',
     confirmLang:'Changing language will reload the page. Continue?', confirmHistory:'Clear all search history?', confirmWatchlist:'Clear your entire watchlist?', confirmAllData:'Clear ALL WipeStream data? This cannot be undone.',
     ok:'OK', cancel:'Cancel', cleared:'Cleared!', braveTitle:'Use Brave Browser or uBlock Origin to block ads for the best experience.', braveSub:'Brave Browser or uBlock Origin extension — block ads & trackers for smoother streaming',
     mdlTitle:'Install StreamWipe', mdlSub:'Enjoy the best experience with our official app.',
@@ -4510,6 +4558,9 @@ const TRANSLATIONS = {
     stStorage:'Penyimpanan & Cache', stClearHistory:'Hapus Riwayat Pencarian', stClearWatchlist:'Hapus Daftar Tonton', stClearAll:'Hapus Semua Data',
     stAbout:'Tentang', stVersion:'Versi 27.0 — Dibuat dengan TMDB API',
     stAboutDesc:'WipeStream adalah aplikasi penemuan streaming film dan TV gratis yang didukung oleh The Movie Database (TMDB). Semua metadata konten disediakan oleh TMDB.',
+    stBrowserSection:'Perlindungan Browser', stBrowserDesc:'Gunakan ekstensi browser jika tersedia untuk pemutaran yang lebih lancar. Jika browser Anda tidak mendukung ekstensi, buka WipeStream di Brave Browser.',
+    browserBtnExtension:'Pasang uBlock Origin', browserBtnBrowser:'Buka Brave Browser',
+    browserGuideExtension:'Browser Anda mendukung ekstensi — pasang uBlock Origin untuk blokir iklan dan streaming lebih lancar.', browserGuideBrave:'Browser Anda tidak mendukung ekstensi di seluler. Gunakan Brave untuk blokir iklan dan pelacak.',
     confirmLang:'Mengganti bahasa akan memuat ulang halaman. Lanjutkan?', confirmHistory:'Hapus semua riwayat pencarian?', confirmWatchlist:'Hapus seluruh daftar tonton?', confirmAllData:'Hapus SEMUA data WipeStream? Tindakan ini tidak dapat dibatalkan.',
     ok:'OK', cancel:'Batal', cleared:'Berhasil dihapus!', braveTitle:'Pengalaman lebih baik dengan Brave', braveSub:'Jelajahi tanpa iklan dan pelacak',
     mdlTitle:'Pasang StreamWipe', mdlSub:'Nikmati pengalaman menonton terbaik dengan aplikasi resmi kami.',
@@ -4582,7 +4633,7 @@ function t(key) {
 }
 
 function applyTranslations() {
-  const ids = ['settingsTitle','settingsSubtitle','stAppearance','stThemePresets','stFont','stFontDesc','stAccent','stAccentDesc','stWallpaper','stWallpaperDesc','stOpacity','stOpacityDesc','stLanguage','stLangNote','stStorage','stClearHistory','stClearWatchlist','stClearAll','stAbout','stVersion','stAboutDesc'];
+  const ids = ['settingsTitle','settingsSubtitle','stAppearance','stThemePresets','stFont','stFontDesc','stAccent','stAccentDesc','stWallpaper','stWallpaperDesc','stOpacity','stOpacityDesc','stLanguage','stLangNote','stStorage','stClearHistory','stClearWatchlist','stClearAll','stBrowserSection','stAbout','stVersion','stAboutDesc'];
   ids.forEach(id => { const el = document.getElementById(id); if (el) el.textContent = t(id); });
 
   const textTargets = [
@@ -4638,6 +4689,48 @@ function applyTranslations() {
   if (bTitle) bTitle.textContent = t('braveTitle');
   const bSub = document.querySelector('.brave-sub');
   if (bSub) bSub.textContent = t('braveSub');
+}
+
+function getBrowserSupportInfo() {
+  const userAgent = navigator.userAgent || '';
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(userAgent);
+  const isFirefox = /Firefox/i.test(userAgent) && !/Seamonkey/i.test(userAgent);
+  const isEdge = /Edg(e|A|iOS)?/i.test(userAgent);
+  const isOpera = /OPR|Opera/i.test(userAgent);
+  const isChromium = /Chrome|CriOS|Chromium/i.test(userAgent) && !isEdge && !isOpera;
+  const mobileExtensionBrowser = /Kiwi|Yandex|Firefox/i.test(userAgent) && /Android|Mobile/i.test(userAgent);
+  const supportsExtensions = !isMobile || mobileExtensionBrowser;
+  const extensionLink = isFirefox
+    ? 'https://addons.mozilla.org/firefox/addon/ublock-origin/'
+    : isEdge
+      ? 'https://microsoftedge.microsoft.com/addons/detail/ublock-origin/cjpalhdlnbpafiamejdnhcphjbkeiagm'
+      : isOpera
+        ? 'https://addons.opera.com/en/extensions/details/ublock-origin/'
+        : isMobile
+          ? 'https://ublockorigin.com/'
+          : 'https://chrome.google.com/webstore/detail/ublock-origin/cjpalhdlnbpafiamejdnhcphjbkeiagm';
+  const braveLink = 'https://brave.com/download';
+  return { supportsExtensions, mobileExtensionBrowser, extensionLink, braveLink };
+}
+
+function renderBrowserSupportSection() {
+  const btn = document.getElementById('browserSupportBtn');
+  const help = document.getElementById('browserSupportHelp');
+  const desc = document.getElementById('stBrowserDesc');
+  if (!btn || !help || !desc) return;
+  const info = getBrowserSupportInfo();
+  if (info.supportsExtensions) {
+    btn.textContent = t('browserBtnExtension');
+    btn.href = info.extensionLink;
+    btn.title = t('browserBtnExtension');
+    help.textContent = t('browserGuideExtension');
+  } else {
+    btn.textContent = t('browserBtnBrowser');
+    btn.href = info.braveLink;
+    btn.title = t('browserBtnBrowser');
+    help.textContent = t('browserGuideBrave');
+  }
+  desc.textContent = t('stBrowserDesc');
 }
 
 function renderLangGrid() {
