@@ -158,12 +158,13 @@ img{image-rendering:auto;-webkit-backface-visibility:hidden;backface-visibility:
 .hero-content{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:0 48px 80px;align-items:flex-start;text-align:left}
 .hero-badge{display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:#000;font-size:0.75rem;font-weight:700;padding:4px 12px;border-radius:4px;margin-bottom:16px;width:fit-content;letter-spacing:0.5px}
 .hero-badge svg{width:12px;height:12px}
-.hero-title{font-size:clamp(2rem,5vw,3.5rem);font-weight:900;line-height:1.1;margin-bottom:12px;max-width:600px;text-shadow:0 2px 20px rgba(0,0,0,0.8)}
+.hero-title{font-size:clamp(2rem,5vw,3.5rem);font-weight:900;line-height:1.1;margin-bottom:12px;max-width:600px;color:var(--text);text-shadow:0 2px 20px rgba(0,0,0,0.8)}
+.hero-title::after{display:none}
 .hero-meta{display:flex;align-items:center;gap:16px;margin-bottom:16px;flex-wrap:wrap}
-.hero-meta-item{display:flex;align-items:center;gap:4px;font-size:0.875rem;color:var(--text2)}
+.hero-meta-item{display:flex;align-items:center;gap:6px;font-size:0.95rem;color:var(--text2);padding:6px 10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:999px;backdrop-filter:blur(10px)}
 .hero-meta-item svg{width:14px;height:14px}
 .hero-rating{color:var(--accent);font-weight:700}
-.hero-overview{font-size:0.95rem;color:var(--text2);max-width:500px;line-height:1.6;margin-bottom:28px;display:-webkit-box;line-clamp:3;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hero-overview{font-size:0.96rem;color:var(--text2);max-width:520px;line-height:1.7;margin-bottom:28px;display:-webkit-box;line-clamp:3;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .hero-actions{display:flex;gap:12px;flex-wrap:wrap}
 /* FIX: Play button - add touch-action:manipulation to remove 300ms tap delay */
 .btn-play{display:flex;align-items:center;gap:8px;padding:14px 28px;background:var(--accent);color:#000;font-weight:700;font-size:1rem;border-radius:var(--radius);transition:var(--transition);touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -180,7 +181,8 @@ img{image-rendering:auto;-webkit-backface-visibility:hidden;backface-visibility:
 .main{padding-top:0}
 .section{padding:40px 0}
 .section-header{display:flex;align-items:center;justify-content:space-between;padding:0 24px;margin-bottom:20px}
-.section-title{font-size:1.25rem;font-weight:700;display:flex;align-items:center;gap:10px}
+.section-title{font-size:1.28rem;font-weight:800;display:flex;align-items:center;gap:10px;position:relative;padding-bottom:8px;color:#fff}
+.section-title::after{content:'';position:absolute;left:0;bottom:0;width:50px;height:3px;border-radius:999px;background:linear-gradient(90deg,var(--accent),rgba(245,197,24,0.35));}
 .section-title svg{width:20px;height:20px;color:var(--accent)}
 .section-more{display:flex;align-items:center;gap:4px;font-size:0.8rem;color:var(--text3);transition:var(--transition);cursor:pointer}
 .section-more:hover{color:var(--accent)}
@@ -192,7 +194,7 @@ img{image-rendering:auto;-webkit-backface-visibility:hidden;backface-visibility:
 .genre-title{font-size:1.1rem;font-weight:700;display:flex;align-items:center;gap:8px}
 .genre-title-dot{width:4px;height:20px;background:var(--accent);border-radius:2px}
 .genre-row-wrap{position:relative}
-.genre-row{display:flex;gap:14px;overflow-x:auto;padding:8px 24px 16px;scroll-behavior:auto;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;touch-action:pan-x;user-select:none}
+.genre-row{display:flex;gap:14px;overflow-x:auto;padding:8px 24px 16px;scroll-behavior:auto;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x;user-select:none}
 .genre-row::-webkit-scrollbar{display:none}
 .genre-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:10;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(10,10,15,0.85);backdrop-filter:blur(12px);border:1px solid var(--border);color:var(--text);transition:var(--transition);opacity:0;pointer-events:none}
 .genre-row-wrap:hover .genre-arrow{opacity:1;pointer-events:all}
@@ -234,8 +236,8 @@ img{image-rendering:auto;-webkit-backface-visibility:hidden;backface-visibility:
 /* Contain layout for cards */
 .film-poster{contain:strict;overflow:hidden}/* ===== PERFORMANCE: EXTREME 60FPS OPTIMIZATION ===== */
 /* FIX: film-card - add touch-action:manipulation to remove 300ms tap delay on mobile */
-.film-card{width:160px;flex-shrink:0;cursor:pointer;position:relative;will-change:transform;transform:translateZ(0);backface-visibility:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.film-card:hover{transform:scale(1.05) translateZ(0)}
+.film-card{width:160px;flex-shrink:0;cursor:pointer;position:relative;transform:translateZ(0);backface-visibility:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.film-card:hover{transform:scale(1.05) translateZ(0);will-change:transform}
 .film-poster{width:100%;aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:#1a1a24;position:relative}
 .film-poster img{width:100%;height:100%;object-fit:cover;backface-visibility:hidden}
 .genre-row{display:flex;gap:14px;overflow-x:auto;padding:10px 24px 20px;scrollbar-width:none;-webkit-overflow-scrolling:touch;transform:translateZ(0);touch-action:pan-x;user-select:none}
@@ -273,8 +275,10 @@ img{image-rendering:auto;-webkit-backface-visibility:hidden;backface-visibility:
 .filter-select option{background:var(--bg3)}
 .film-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:20px}
 .film-grid .film-card{width:100%}
-.pagination{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:40px;flex-wrap:wrap}
-.page-btn{width:40px;height:40px;border-radius:var(--radius2);display:flex;align-items:center;justify-content:center;background:var(--bg3);border:1px solid var(--border);font-size:0.875rem;font-weight:600;transition:var(--transition);cursor:pointer}
+.pagination{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:40px;flex-wrap:wrap;overflow-x:auto;padding:0 12px;max-width:100%}
+.pagination::-webkit-scrollbar{height:6px}
+.pagination::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.12);border-radius:999px}
+.page-btn{min-width:40px;height:40px;border-radius:var(--radius2);display:flex;align-items:center;justify-content:center;background:var(--bg3);border:1px solid var(--border);font-size:0.875rem;font-weight:600;transition:var(--transition);cursor:pointer;flex-shrink:0}
 .page-btn:hover{border-color:var(--accent);color:var(--accent)}
 .page-btn.active{background:var(--accent);color:#000;border-color:var(--accent)}
 .page-btn:disabled{opacity:0.3;cursor:not-allowed}
@@ -810,6 +814,8 @@ body.ios-pseudo-fs.show-ui .player-view-bottom{bottom:0!important}
   .section-header,.genre-header{padding:0 16px}
   .genre-row{padding:8px 16px 16px}
   .grid-section{padding:16px}
+  .main{padding-bottom:140px}
+  .pagination{margin-bottom:16px}
   .detail-content{padding:0 16px 80px}
   .detail-main{flex-direction:column;align-items:center;text-align:center}
   .detail-poster{width:160px}
@@ -1895,6 +1901,7 @@ const HOME_SPECIAL_ROWS = [
   { id: 'popular-tv', name: 'Popular TV Series', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;color:var(--accent)"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>' },
   { id: 'toprated-tv', name: 'Top Rated TV Series', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;color:var(--accent)"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>' },
 ];
+const SPECIAL_ROW_IDS = new Set(HOME_SPECIAL_ROWS.map(row => row.id));
 
 function makeRowSection(rowId, name, icon) {
   const section = document.createElement('div');
@@ -1926,6 +1933,8 @@ async function loadGenreRows() {
   for (const special of HOME_SPECIAL_ROWS) {
     const section = makeRowSection(special.id, special.name, special.icon);
     container.appendChild(section);
+    const row = section.querySelector('.genre-row');
+    if (row) row.dataset.loading = '1';
   }
   loadSpecialRow('trending-tv');
   loadSpecialRow('popular-tv');
@@ -1940,16 +1949,59 @@ async function loadGenreRows() {
   // IntersectionObserver: load row only when it enters viewport
   const rowObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
       const wrap = entry.target;
       const row = wrap.querySelector('.genre-row');
-      if (!row || row.dataset.loaded) return;
-      row.dataset.loaded = '1';
-      const genreId = row.id.replace('row-', '');
-      loadGenreRow(genreId);
-      rowObserver.unobserve(wrap);
+      if (!row) return;
+
+      if (entry.isIntersecting) {
+        if (!row.dataset.loaded || row.dataset.loaded === '0') {
+          if (row._savedHtml) {
+            row.innerHTML = row._savedHtml;
+            row.scrollLeft = row._savedScrollLeft || 0;
+            row._seenIds = row._savedSeenIds ? new Set(row._savedSeenIds) : new Set();
+            row._savedHtml = null;
+            row._savedScrollLeft = null;
+            row._savedSeenIds = null;
+            row.dataset.loaded = '1';
+            updateArrows(row.id);
+            initInfiniteRow(row);
+            initRowDrag(row);
+          } else {
+            row.dataset.loaded = '1';
+            if (SPECIAL_ROW_IDS.has(row.id)) {
+              loadSpecialRow(row.id);
+            } else {
+              const genreId = row.id.replace('row-', '');
+              loadGenreRow(genreId);
+            }
+          }
+        }
+        return;
+      }
+
+      // Unload rows that are far offscreen to keep DOM light.
+      if (row.dataset.loaded === '1' && !SPECIAL_ROW_IDS.has(row.id)) {
+        const rect = wrap.getBoundingClientRect();
+        if (rect.bottom < -220 || rect.top > window.innerHeight + 220) {
+          const hasLoadedCards = row.querySelector('.film-card');
+          if (hasLoadedCards) {
+            row._savedScrollLeft = row.scrollLeft;
+            row._savedHtml = row.innerHTML;
+            row._savedSeenIds = row._seenIds ? [...row._seenIds] : null;
+          } else {
+            row._savedScrollLeft = null;
+            row._savedHtml = null;
+            row._savedSeenIds = null;
+          }
+          row.dataset.loaded = '0';
+          row._dragInit = false;
+          row.innerHTML = Array.from({ length: 6 }, () =>
+            `<div class="skeleton-card"><div class="skeleton skeleton-poster"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line short"></div></div>`
+          ).join('');
+        }
+      }
     });
-  }, { rootMargin: '200px 0px' });
+  }, { rootMargin: '260px 0px' });
 
   container.querySelectorAll('.genre-row-wrap').forEach(wrap => rowObserver.observe(wrap));
 }
@@ -1985,9 +2037,14 @@ async function loadMoreRowItems(row) {
   if (!endpoint) return;
 
   row.dataset.loadingMore = '1';
+  if (row.dataset.loaded !== '1') {
+    row.dataset.loadingMore = '0';
+    return;
+  }
+  row._seenIds = row._seenIds || new Set();
   try {
     const res = await api(endpoint, { ...params, page });
-    const items = (res.results || []).filter(item => item && !row._seenIds?.has(item.id));
+    const items = (res.results || []).filter(item => item && !row._seenIds.has(item.id));
     if (!items.length) {
       row.dataset.reachedEnd = '1';
       row.dataset.loadingMore = '0';
@@ -2005,7 +2062,8 @@ async function loadMoreRowItems(row) {
 }
 
 function initInfiniteRow(row) {
-  if (!row) return;
+  if (!row || row._infiniteInit) return;
+  row._infiniteInit = true;
   row._seenIds = row._seenIds || new Set();
   row.dataset.nextPage = row.dataset.nextPage || '2';
   row.addEventListener('scroll', throttle(() => {
@@ -2031,18 +2089,26 @@ async function loadSpecialRow(rowId) {
   ]);
   const row = document.getElementById(rowId);
   if (!row) return;
-  const items = mergePagedResults(firstRes, secondRes).slice(0, 48);
-  row._seenIds = new Set(items.map(item => item.id));
-  row.dataset.endpoint = rowId === 'trending-tv' ? '/trending/tv/week' : rowId === 'popular-tv' ? '/tv/popular' : '/tv/top_rated';
-  row.dataset.mediaType = 'tv';
-  row.dataset.nextPage = '3';
-  row.dataset.reachedEnd = '0';
-  row.innerHTML = items.map(f => filmCardHTML(f, 'tv')).join('');
-  row.scrollLeft = 0;
-  animateRowCards(row);
-  updateArrows(rowId);
-  initInfiniteRow(row);
-  initRowDrag(row);
+  try {
+    const items = mergePagedResults(firstRes, secondRes).slice(0, 32);
+    row._seenIds = new Set(items.map(item => item.id));
+    row.dataset.endpoint = rowId === 'trending-tv' ? '/trending/tv/week' : rowId === 'popular-tv' ? '/tv/popular' : '/tv/top_rated';
+    row.dataset.mediaType = 'tv';
+    row.dataset.nextPage = '3';
+    row.dataset.reachedEnd = '0';
+    row.innerHTML = items.map(f => filmCardHTML(f, 'tv')).join('');
+    row.scrollLeft = 0;
+    animateRowCards(row);
+    updateArrows(rowId);
+    initInfiniteRow(row);
+    initRowDrag(row);
+    row.dataset.loaded = '1';
+  } catch (err) {
+    console.error('loadSpecialRow failed', err);
+    row.dataset.loaded = '0';
+  } finally {
+    row.dataset.loading = '0';
+  }
 }
 
 async function loadGenreRow(genreId) {
@@ -2052,19 +2118,27 @@ async function loadGenreRow(genreId) {
   ]);
   const row = document.getElementById(`row-${genreId}`);
   if (!row) return;
-  const items = mergePagedResults(firstRes, secondRes).slice(0, 48);
-  row._seenIds = new Set(items.map(item => item.id));
-  row.dataset.endpoint = '/discover/movie';
-  row.dataset.params = JSON.stringify({ with_genres: genreId, sort_by: 'popularity.desc' });
-  row.dataset.mediaType = 'movie';
-  row.dataset.nextPage = '3';
-  row.dataset.reachedEnd = '0';
-  row.innerHTML = items.map(f => filmCardHTML(f, 'movie')).join('');
-  row.scrollLeft = 0;
-  animateRowCards(row);
-  updateArrows(`row-${genreId}`);
-  initInfiniteRow(row);
-  initRowDrag(row);
+  try {
+    const items = mergePagedResults(firstRes, secondRes).slice(0, 32);
+    row._seenIds = new Set(items.map(item => item.id));
+    row.dataset.endpoint = '/discover/movie';
+    row.dataset.params = JSON.stringify({ with_genres: genreId, sort_by: 'popularity.desc' });
+    row.dataset.mediaType = 'movie';
+    row.dataset.nextPage = '3';
+    row.dataset.reachedEnd = '0';
+    row.innerHTML = items.map(f => filmCardHTML(f, 'movie')).join('');
+    row.scrollLeft = 0;
+    animateRowCards(row);
+    updateArrows(`row-${genreId}`);
+    initInfiniteRow(row);
+    initRowDrag(row);
+    row.dataset.loaded = '1';
+  } catch (err) {
+    console.error('loadGenreRow failed', err);
+    row.dataset.loaded = '0';
+  } finally {
+    row.dataset.loading = '0';
+  }
 }
 
 // ===== THROTTLE HELPER (16ms = 60fps cap) =====
@@ -2133,6 +2207,7 @@ function initRowDrag(row) {
   if (row._dragInit) return; // prevent double-init
   row._dragInit = true;
 
+  const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
   let isDown = false, startX = 0, startY = 0, startScrollLeft = 0, moved = false;
   let velX = 0, rafId = null;
   const DRAG_THRESHOLD = 6;
@@ -2143,7 +2218,13 @@ function initRowDrag(row) {
 
   row.style.cursor = 'grab';
   row.style.scrollBehavior = 'auto';
-  row.style.touchAction = 'pan-x';
+  row.style.touchAction = isTouch ? 'auto' : 'pan-x';
+  row.style.willChange = 'scroll-position';
+
+  if (isTouch) {
+    // On touch devices, prefer native horizontal scrolling for better performance.
+    return;
+  }
 
   function cancelMomentum() {
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
@@ -3423,8 +3504,7 @@ function showPage(page, fromPopState = false) {
   // Hero visibility
   document.getElementById('heroSection').style.display = page === 'home' ? 'block' : 'none';
   document.getElementById('mainContent').style.paddingTop = page === 'home' ? '0' : '64px';
-  // Settings page needs padding-bottom for mobile nav
-  if (page === 'settings') { document.getElementById('mainContent').style.paddingBottom = '80px'; }
+  document.getElementById('mainContent').style.paddingBottom = page === 'home' ? '0' : '120px';
 
   // Nav active
   document.querySelectorAll('.nav-link').forEach(l => l.classList.toggle('active', l.dataset.page === page));
@@ -3629,7 +3709,13 @@ function applyAnimeFilters() {
 const paginationHandlers = {};
 window.__paginationGo = function(containerId, page) {
   const fn = paginationHandlers[containerId];
-  if (typeof fn === 'function') fn(page);
+  if (typeof fn === 'function') {
+    window.scrollTo(0, 0);
+    const result = fn(page);
+    if (result && typeof result.then === 'function') {
+      result.then(() => window.scrollTo(0, 0));
+    }
+  }
 };
 
 function renderPagination(containerId, current, total, callback) {
