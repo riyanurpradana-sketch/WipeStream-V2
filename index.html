@@ -364,8 +364,8 @@ img{image-rendering:auto;-webkit-backface-visibility:hidden;backface-visibility:
 /* FIX: Watch button - add touch-action:manipulation to remove 300ms tap delay */
 .btn-watch{display:flex;align-items:center;gap:8px;padding:14px 28px;background:var(--accent);color:#000;font-weight:700;font-size:1rem;border-radius:var(--radius);transition:var(--transition);touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .btn-watch:hover,.btn-watch:active{background:var(--accent2);transform:scale(1.03)}
-.btn-watch:disabled{opacity:0.5;cursor:not-allowed;background:var(--accent)}
-.btn-watch:disabled:hover{transform:none;background:var(--accent)}
+.btn-watch:disabled,.btn-watch[data-upcoming="true"]{opacity:0.5;cursor:not-allowed;background:var(--accent)}
+.btn-watch:disabled:hover,.btn-watch[data-upcoming="true"]:hover{transform:none;background:var(--accent)}
 .btn-watch svg{width:20px;height:20px;pointer-events:none}
 .btn-wl-detail{display:flex;align-items:center;gap:8px;padding:14px 24px;background:var(--glass2);border:1px solid var(--border);border-radius:var(--radius);font-weight:600;font-size:0.95rem;transition:var(--transition)}
 .btn-wl-detail:hover{border-color:var(--accent);color:var(--accent)}
@@ -861,6 +861,7 @@ body.ios-pseudo-fs.show-ui .player-view-bottom{bottom:0!important}
   .pagination{margin-bottom:16px}
   .detail-content{padding:0 16px 80px}
   .detail-main{flex-direction:column;align-items:center;text-align:center}
+  .detail-backdrop{height:50vh;min-height:280px}
   .detail-poster{width:160px}
   .detail-meta,.detail-genres,.detail-actions{justify-content:center}
   .actor-content{padding:80px 16px 60px}
@@ -2830,18 +2831,31 @@ async function openDetail(id, type, autoPlay) {
 
   // Disable "Watch Now" button if film is coming soon (upcoming)
   const watchBtn = document.getElementById('detailWatchBtn');
-  if (releaseMeta.isUpcoming) {
+  const disableWatchBtn = () => {
+    if (!watchBtn) return;
     watchBtn.disabled = true;
+    watchBtn.setAttribute('data-upcoming', 'true');
     watchBtn.style.opacity = '0.5';
     watchBtn.style.cursor = 'not-allowed';
     watchBtn.onclick = (e) => { e.preventDefault(); showToast('Film ini belum tersedia untuk ditonton.', 'warning'); };
     document.getElementById('detailWatchBtnText').textContent = 'Not Available';
-  } else {
+  };
+  const enableWatchBtn = () => {
+    if (!watchBtn) return;
     watchBtn.disabled = false;
+    watchBtn.removeAttribute('data-upcoming');
     watchBtn.style.opacity = '1';
     watchBtn.style.cursor = 'pointer';
     watchBtn.onclick = () => togglePlayer();
     document.getElementById('detailWatchBtnText').textContent = 'Watch Now';
+  };
+
+  if (releaseMeta.isUpcoming) {
+    disableWatchBtn();
+    // Double-check after short delay (for timing issues on mobile)
+    setTimeout(disableWatchBtn, 100);
+  } else {
+    enableWatchBtn();
   }
 
   // Trailer (YouTube with WebView Origin Fix)
