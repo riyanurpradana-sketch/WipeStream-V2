@@ -190,7 +190,7 @@ img{image-rendering:auto;-webkit-backface-visibility:hidden;backface-visibility:
 .nav-watchlist-btn svg{width:16px;height:16px}
 
 /* ===== HERO ===== */
-.hero{position:relative;height:100vh;min-height:600px;max-height:900px;overflow:hidden;margin-top:0}
+.hero{position:relative;height:min(100vh,100dvh);min-height:520px;max-height:900px;overflow:hidden;margin-top:0}
 .hero-bg{position:absolute;inset:0;background-size:cover;background-position:center top;transition:opacity 0.8s ease}
 .hero-overlay{position:absolute;inset:0;background:var(--hero-overlay)}
 .hero-content{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:0 48px 80px;align-items:flex-start;text-align:left}
@@ -844,12 +844,13 @@ body.ios-pseudo-fs.show-ui .player-view-bottom{bottom:0!important}
   .nav-settings-btn span{display:none}
   .nav-settings-btn{padding:6px}
   .bottom-nav{display:block}
-  .hero-content{padding:0 env(safe-area-inset-right,16px) 64px env(safe-area-inset-left,16px);align-items:flex-start;text-align:left;justify-content:flex-end}
+  .hero{height:min(100vh,100dvh);min-height:420px;}
+  .hero-content{padding:0 env(safe-area-inset-right,16px) 56px env(safe-area-inset-left,16px);align-items:flex-start;text-align:left;justify-content:flex-end}
   .hero-title{max-width:100%;font-size:1.6rem;text-align:left;margin-left:0}
   .hero-meta{justify-content:flex-start}
   .hero-overview{max-width:100%;font-size:0.82rem;line-clamp:2;-webkit-line-clamp:2;text-align:left}
   .hero-actions{justify-content:flex-start;gap:8px}
-  .btn-play,.btn-info{padding:10px 18px;font-size:0.9rem}
+  .btn-play,.btn-info{padding:10px 16px;font-size:0.88rem}
   .section-header,.genre-header{padding:0 16px}
   .genre-row{padding:8px 16px 16px}
   .grid-section{padding:16px}
