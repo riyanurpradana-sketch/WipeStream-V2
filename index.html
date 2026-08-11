@@ -9,7 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="WipeStream">
-<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='%230a0a0f'/><polygon points='68,48 152,96 68,144' fill='%23f5c518'/></svg>">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><defs><linearGradient id='grad' x1='0%' y1='0%' x2='100%' y2='100%'><stop offset='0%' style='stop-color:%23f5c518;stop-opacity:1' /><stop offset='100%' style='stop-color:%23e6b800;stop-opacity:1' /></linearGradient></defs><rect width='192' height='192' rx='40' fill='%230a0a0f'/><g transform='translate(48,48)'><rect x='0' y='0' width='96' height='96' rx='12' fill='url(%23grad)' opacity='0.15'/><path d='M 36 24 L 36 72 Q 36 84 48 84 Q 60 84 60 72 L 60 24 Q 60 12 48 12 Q 36 12 36 24 Z' fill='none' stroke='%23f5c518' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/><circle cx='48' cy='48' r='8' fill='%23f5c518'/><path d='M 48 24 L 48 72' stroke='%23f5c518' stroke-width='2' stroke-linecap='round'/></g></svg>">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><defs><linearGradient id='grad2' x1='0%' y1='0%' x2='100%' y2='100%'><stop offset='0%' style='stop-color:%23f5c518;stop-opacity:1' /><stop offset='100%' style='stop-color:%23e6b800;stop-opacity:1' /></linearGradient></defs><rect width='192' height='192' rx='40' fill='%230a0a0f'/><g transform='translate(48,48)'><rect x='0' y='0' width='96' height='96' rx='12' fill='url(%23grad2)' opacity='0.15'/><path d='M 36 24 L 36 72 Q 36 84 48 84 Q 60 84 60 72 L 60 24 Q 60 12 48 12 Q 36 12 36 24 Z' fill='none' stroke='%23f5c518' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/><circle cx='48' cy='48' r='8' fill='%23f5c518'/><path d='M 48 24 L 48 72' stroke='%23f5c518' stroke-width='2' stroke-linecap='round'/></g></svg>">
 <style>
 :root {
   --bg: #0a0a0f;
@@ -363,6 +364,8 @@ img{image-rendering:auto;-webkit-backface-visibility:hidden;backface-visibility:
 /* FIX: Watch button - add touch-action:manipulation to remove 300ms tap delay */
 .btn-watch{display:flex;align-items:center;gap:8px;padding:14px 28px;background:var(--accent);color:#000;font-weight:700;font-size:1rem;border-radius:var(--radius);transition:var(--transition);touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .btn-watch:hover,.btn-watch:active{background:var(--accent2);transform:scale(1.03)}
+.btn-watch:disabled{opacity:0.5;cursor:not-allowed;background:var(--accent)}
+.btn-watch:disabled:hover{transform:none;background:var(--accent)}
 .btn-watch svg{width:20px;height:20px;pointer-events:none}
 .btn-wl-detail{display:flex;align-items:center;gap:8px;padding:14px 24px;background:var(--glass2);border:1px solid var(--border);border-radius:var(--radius);font-weight:600;font-size:0.95rem;transition:var(--transition)}
 .btn-wl-detail:hover{border-color:var(--accent);color:var(--accent)}
@@ -844,8 +847,8 @@ body.ios-pseudo-fs.show-ui .player-view-bottom{bottom:0!important}
   .nav-settings-btn span{display:none}
   .nav-settings-btn{padding:6px}
   .bottom-nav{display:block}
-  .hero{height:min(100vh,100dvh);min-height:420px;}
-  .hero-content{padding:0 env(safe-area-inset-right,16px) 56px env(safe-area-inset-left,16px);align-items:flex-start;text-align:left;justify-content:flex-end}
+  .hero{height:100vh;height:100dvh;min-height:360px;}
+  .hero-content{padding:calc(56px + env(safe-area-inset-top,0px)) env(safe-area-inset-right,16px) 56px env(safe-area-inset-left,16px);align-items:flex-start;text-align:left;justify-content:flex-end}
   .hero-title{max-width:100%;font-size:1.6rem;text-align:left;margin-left:0}
   .hero-meta{justify-content:flex-start}
   .hero-overview{max-width:100%;font-size:0.82rem;line-clamp:2;-webkit-line-clamp:2;text-align:left}
@@ -2825,6 +2828,22 @@ async function openDetail(id, type, autoPlay) {
     ? `<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg> In Watchlist`
     : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg> Add to Watchlist`;
 
+  // Disable "Watch Now" button if film is coming soon (upcoming)
+  const watchBtn = document.getElementById('detailWatchBtn');
+  if (releaseMeta.isUpcoming) {
+    watchBtn.disabled = true;
+    watchBtn.style.opacity = '0.5';
+    watchBtn.style.cursor = 'not-allowed';
+    watchBtn.onclick = (e) => { e.preventDefault(); showToast('Film ini belum tersedia untuk ditonton.', 'warning'); };
+    document.getElementById('detailWatchBtnText').textContent = 'Not Available';
+  } else {
+    watchBtn.disabled = false;
+    watchBtn.style.opacity = '1';
+    watchBtn.style.cursor = 'pointer';
+    watchBtn.onclick = () => togglePlayer();
+    document.getElementById('detailWatchBtnText').textContent = 'Watch Now';
+  }
+
   // Trailer (YouTube with WebView Origin Fix)
   const trailer = (videos.results || []).find(v => v.type === 'Trailer' && v.site === 'YouTube')
     || (videos.results || []).find(v => v.site === 'YouTube')
@@ -2932,7 +2951,7 @@ async function openDetail(id, type, autoPlay) {
     }).join('');
   }
 
-  if (autoPlay) {
+  if (autoPlay && !releaseMeta.isUpcoming) {
     togglePlayer();
   }
 
@@ -3458,6 +3477,14 @@ function stopAllMedia() {
 
 async function openPlayer() {
   if (!currentDetail) return;
+  
+  // Prevent opening player for Coming Soon films
+  const releaseMeta = getReleaseMeta(currentDetail);
+  if (releaseMeta.isUpcoming) {
+    showToast('Film ini belum tersedia untuk ditonton.', 'warning');
+    return;
+  }
+  
   const { id, type } = currentDetail;
   const pv = document.getElementById('playerView');
 
