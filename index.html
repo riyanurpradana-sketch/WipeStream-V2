@@ -53,7 +53,7 @@ img{display:block}
 /* ===== PERFORMANCE: GPU ACCELERATION ===== */
 .hero-bg{will-change:opacity;transform:translateZ(0)}
 .hero-content{transform:translateZ(0)}
-.film-card{will-change:transform;transform:translateZ(0);contain:layout style paint}
+.film-card{will-change:transform;transform:translateZ(0);contain: layout paint;}
 .film-card:hover{transform:translateY(-6px) scale(1.03) translateZ(0)}
 .genre-row{-webkit-overflow-scrolling:touch;transform:translateZ(0)}
 .detail-page{will-change:transform;transform:translateX(100%) translateZ(0)}
@@ -80,6 +80,44 @@ img{image-rendering:auto;-webkit-backface-visibility:hidden;backface-visibility:
 .ep-list::-webkit-scrollbar-thumb:hover{background:var(--accent)}
 /* Contain layout for cards */
 .film-poster{contain:strict;overflow:hidden}
+#playerServerTabs{position:relative;display:flex;align-items:center;gap:8px}
+
+@media (max-width: 900px) {
+  .navbar,
+  .hero-meta-item,
+  .btn-info,
+  .genre-arrow,
+  .card-badge-rating,
+  .card-badge-year,
+  .card-badge-upcoming,
+  .card-badge-tv,
+  .detail-back,
+  .actor-back,
+  .player-view-topbar,
+  .player-view-back,
+  .player-view-bottom,
+  .server-tab,
+  .server-dropdown-btn,
+  .server-dropdown-panel,
+  .extra-info-item,
+  .review-card,
+  .wl-card-rating,
+  .wl-card-remove,
+  .bottom-nav,
+  #braveBanner,
+  .loading-overlay,
+  .confirm-overlay {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+/* Helper class to hide detected ad overlays */
+.ad-hidden{display:none!important;pointer-events:none!important;opacity:0!important;height:0!important;margin:0!important;padding:0!important}
+@media (hover:none) {
+  /* On touch devices avoid transform/scale which can cause jank */
+  .film-card:hover{transform:none}
+}
 /* Custom thin scrollbar for episode list */
 .ep-list::-webkit-scrollbar{width:3px}
 .ep-list::-webkit-scrollbar-track{background:transparent}
@@ -1628,6 +1666,11 @@ const API_KEY = '8265bd1679663a7ea12ac168da84d2e8';
 const BASE = 'https://api.themoviedb.org/3';
 const IMG = 'https://image.tmdb.org/t/p/';
 const TMDB_KEY = API_KEY;
+const AD_CLEANUP_ENABLED = false; // disabled by default for smoother scroll performance
+
+function tmdbImageUrl(path, size = 'w1280') {
+  return path ? `${IMG}${size}${path}` : '';
+}
 
 // State
 let currentPage = 'home';
@@ -1644,7 +1687,6 @@ let playerVisible = false;
 const NAV_STACK = [];
 const NAV_Z_BASE = 2000;
 const NAV_Z_STEP = 2000;
-let currentServer = 0;
 let watchlist = JSON.parse(localStorage.getItem('wipestream_wl') || '[]');
 let moviePage = 1, tvPage = 1, trendingPage = 1, topratedPage = 1, searchPage = 1;
 let serverDropdownListenerBound = false;
@@ -1714,20 +1756,6 @@ const SERVERS = [
   }
 ];
 
-// Cache for IMDB IDs
-const imdbCache = {};
-
-async function getImdbId(tmdbId, type = 'movie') {
-  const key = `${type}_${tmdbId}`;
-  if (imdbCache[key]) return imdbCache[key];
-  try {
-    const res = await fetch(`https://api.themoviedb.org/3/${type}/${tmdbId}/external_ids?api_key=${TMDB_KEY}`);
-    const data = await res.json();
-    imdbCache[key] = data.imdb_id || null;
-    return imdbCache[key];
-  } catch { return null; }
-}
-
 // ===== API =====
 async function api(path, params = {}) {
   const url = new URL(BASE + path);
@@ -1740,27 +1768,6 @@ async function api(path, params = {}) {
   Object.entries(params).forEach(([k, v]) => v && url.searchParams.set(k, v));
   const r = await fetch(url);
   return r.json();
-}
-
-async function fetchAnimeCharacters(title, year = '') {
-  if (!title) return [];
-  try {
-    const q = [title, year].filter(Boolean).join(' ');
-    const searchRes = await fetch(`https://api.jikan.moe/v4/anime?q=${encodeURIComponent(q)}&limit=5&sfw`);
-    const searchData = await searchRes.json();
-    const anime = (searchData.data || []).find(item => !year || String(item.year || '').includes(String(year))) || (searchData.data || [])[0];
-    if (!anime?.mal_id) return [];
-    const res = await fetch(`https://api.jikan.moe/v4/anime/${anime.mal_id}/characters`);
-    const data = await res.json();
-    return (data.data || []).slice(0, 12).map(item => ({
-      name: item.character?.name || '',
-      image: item.character?.images?.jpg?.image_url || '',
-      role: item.role || 'Character',
-      voiceActor: item.voice_actors?.find(v => v.language === 'Japanese')?.person?.name || item.voice_actors?.[0]?.person?.name || ''
-    })).filter(x => x.name);
-  } catch (err) {
-    return [];
-  }
 }
 
 // ===== INIT =====
@@ -1828,7 +1835,8 @@ function setHero(idx) {
   heroIdx = idx;
   const f = heroFilms[idx];
   if (!f) return;
-  document.getElementById('heroBg').style.backgroundImage = f.backdrop_path ? `url(${IMG}original${f.backdrop_path})` : '';
+  const heroSize = (window.innerWidth || document.documentElement.clientWidth) <= 900 ? 'w780' : 'w1280';
+  document.getElementById('heroBg').style.backgroundImage = f.backdrop_path ? `url(${tmdbImageUrl(f.backdrop_path, heroSize)})` : '';
   document.getElementById('heroTitle').textContent = f.title || f.name || '';
   document.getElementById('heroOverview').textContent = f.overview || '';
   const meta = document.getElementById('heroMeta');
@@ -1923,6 +1931,8 @@ const HOME_SPECIAL_ROWS = [
   { id: 'toprated-tv', name: 'Top Rated TV Series', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;color:var(--accent)"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>' },
 ];
 const SPECIAL_ROW_IDS = new Set(HOME_SPECIAL_ROWS.map(row => row.id));
+const HOME_ROW_INITIAL_COUNT = 12;
+const SPECIAL_ROW_INITIAL_COUNT = 16;
 
 function makeRowSection(rowId, name, icon) {
   const section = document.createElement('div');
@@ -2030,8 +2040,9 @@ async function loadGenreRows() {
 // Staggered fade-in for cards in a row
 function animateRowCards(row) {
   const cards = row.querySelectorAll('.film-card');
+  const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
   cards.forEach((card, i) => {
-    card.style.animationDelay = `${i * 30}ms`;
+    if (!isTouch) card.style.animationDelay = `${i * 30}ms`;
     card.classList.add('animate-in');
   });
 }
@@ -2095,27 +2106,18 @@ function initInfiniteRow(row) {
 }
 
 async function loadSpecialRow(rowId) {
-  let firstRes, secondRes;
-  if (rowId === 'trending-tv') [firstRes, secondRes] = await Promise.all([
-    api('/trending/tv/week', { page: 1 }),
-    api('/trending/tv/week', { page: 2 })
-  ]);
-  else if (rowId === 'popular-tv') [firstRes, secondRes] = await Promise.all([
-    api('/tv/popular', { page: 1 }),
-    api('/tv/popular', { page: 2 })
-  ]);
-  else if (rowId === 'toprated-tv') [firstRes, secondRes] = await Promise.all([
-    api('/tv/top_rated', { page: 1 }),
-    api('/tv/top_rated', { page: 2 })
-  ]);
+  let firstRes;
+  if (rowId === 'trending-tv') firstRes = await api('/trending/tv/week', { page: 1 });
+  else if (rowId === 'popular-tv') firstRes = await api('/tv/popular', { page: 1 });
+  else if (rowId === 'toprated-tv') firstRes = await api('/tv/top_rated', { page: 1 });
   const row = document.getElementById(rowId);
   if (!row) return;
   try {
-    const items = mergePagedResults(firstRes, secondRes).slice(0, 32);
+    const items = (firstRes.results || []).slice(0, SPECIAL_ROW_INITIAL_COUNT);
     row._seenIds = new Set(items.map(item => item.id));
     row.dataset.endpoint = rowId === 'trending-tv' ? '/trending/tv/week' : rowId === 'popular-tv' ? '/tv/popular' : '/tv/top_rated';
     row.dataset.mediaType = 'tv';
-    row.dataset.nextPage = '3';
+    row.dataset.nextPage = '2';
     row.dataset.reachedEnd = '0';
     row.innerHTML = items.map(f => filmCardHTML(f, 'tv')).join('');
     row.scrollLeft = 0;
@@ -2133,19 +2135,16 @@ async function loadSpecialRow(rowId) {
 }
 
 async function loadGenreRow(genreId) {
-  const [firstRes, secondRes] = await Promise.all([
-    api('/discover/movie', { with_genres: genreId, sort_by: 'popularity.desc', page: 1 }),
-    api('/discover/movie', { with_genres: genreId, sort_by: 'popularity.desc', page: 2 })
-  ]);
+  const firstRes = await api('/discover/movie', { with_genres: genreId, sort_by: 'popularity.desc', page: 1 });
   const row = document.getElementById(`row-${genreId}`);
   if (!row) return;
   try {
-    const items = mergePagedResults(firstRes, secondRes).slice(0, 32);
+    const items = (firstRes.results || []).slice(0, HOME_ROW_INITIAL_COUNT);
     row._seenIds = new Set(items.map(item => item.id));
     row.dataset.endpoint = '/discover/movie';
     row.dataset.params = JSON.stringify({ with_genres: genreId, sort_by: 'popularity.desc' });
     row.dataset.mediaType = 'movie';
-    row.dataset.nextPage = '3';
+    row.dataset.nextPage = '2';
     row.dataset.reachedEnd = '0';
     row.innerHTML = items.map(f => filmCardHTML(f, 'movie')).join('');
     row.scrollLeft = 0;
@@ -2176,6 +2175,24 @@ function throttle(fn, ms) {
       tid = setTimeout(() => { last = performance.now(); tid = null; fn.apply(this, args); }, remaining);
     }
   };
+}
+
+// Render HTML items in small batches to avoid blocking main thread on mobile
+function renderHtmlInBatches(container, itemsHtmlArray, batchSize = 6) {
+  if (!container) return;
+  container.innerHTML = '';
+  let i = 0;
+  function step() {
+    const end = Math.min(i + batchSize, itemsHtmlArray.length);
+    for (; i < end; i++) container.insertAdjacentHTML('beforeend', itemsHtmlArray[i]);
+    if (i < itemsHtmlArray.length) {
+      requestAnimationFrame(step);
+    } else {
+      // after fully rendered, run post-render hooks
+      try { if (typeof animateRowCards === 'function') animateRowCards(container); } catch(e){}
+    }
+  }
+  requestAnimationFrame(step);
 }
 
 // Custom RAF smooth scroll — easeOutCubic, no browser scrollTo dependency
@@ -2457,7 +2474,9 @@ function filmCardHTML(f, type) {
   } else if (rawPoster.startsWith('http')) {
     poster = rawPoster; // already full URL — use as-is, NO prefix added
   } else {
-    poster = `${IMG}w342${rawPoster}`; // relative path from TMDB API
+    // Choose a smaller poster size for mobile to reduce memory/paint cost
+    const size = (window.innerWidth || document.documentElement.clientWidth) <= 480 ? 'w185' : 'w342';
+    poster = `${IMG}${size}${rawPoster}`; // relative path from TMDB API
   }
   // Full URL to store in watchlist — NEVER store placeholder SVG data URI (too long, corrupts HTML attr)
   const posterFull = (poster && poster.indexOf('data:') !== 0) ? poster : '';
@@ -2748,7 +2767,8 @@ async function openDetail(id, type, autoPlay) {
   const rating = detail.vote_average?.toFixed(1) || '?';
   const runtime = detail.runtime ? `${detail.runtime} min` : (detail.episode_run_time?.[0] ? `${detail.episode_run_time[0]} min/ep` : '');
   const poster = detail.poster_path ? `${IMG}w500${detail.poster_path}` : '';
-  const backdrop = detail.backdrop_path ? `${IMG}original${detail.backdrop_path}` : '';
+  const detailSize = (window.innerWidth || document.documentElement.clientWidth) <= 900 ? 'w780' : 'w1280';
+  const backdrop = detail.backdrop_path ? tmdbImageUrl(detail.backdrop_path, detailSize) : '';
 
   // Store FULL detail object so toggleWatchlistDetail() can access vote_average, release_date, etc.
   currentDetail = { ...detail, id, type, title, poster };
@@ -2953,6 +2973,14 @@ let tvSeasons = []; // array of season objects from TMDB
 
 // Server status cache: { idx: 'green'|'red'|'checking' }
 const serverStatusCache = {};
+let serverFailureCache = {};
+try {
+  const rawFailures = localStorage.getItem('wipestream_server_failures');
+  serverFailureCache = rawFailures ? JSON.parse(rawFailures) : {};
+  if (typeof serverFailureCache !== 'object' || serverFailureCache === null) serverFailureCache = {};
+} catch (e) {
+  serverFailureCache = {};
+}
 
 function bindServerDropdownOutsideListener() {
   if (serverDropdownListenerBound) return;
@@ -2972,7 +3000,9 @@ function buildServerTabs(id, type) {
     document.getElementById('playerViewType').textContent = type === 'tv' ? 'TV Series' : 'Movie';
   }
   const container = document.getElementById('playerServerTabs');
-  const activeServer = SERVERS[currentServerIdx] || SERVERS[0];
+  const activeIdx = chooseAvailableServer(currentServerIdx, id);
+  currentServerIdx = activeIdx;
+  const activeServer = SERVERS[activeIdx] || SERVERS[0];
 
   container.innerHTML = `
     <div class="server-dropdown-wrap" id="serverDropdownWrap">
@@ -2994,7 +3024,7 @@ function buildServerTabs(id, type) {
           <div class="server-dropdown-item ${i === currentServerIdx ? 'active' : ''} ${s.isDefault ? 'viduki-default' : ''}"
                id="srvItem_${i}"
                onclick="selectServerDropdown(${i},${id},'${type}')">
-            <span class="srv-status-dot ${s.status || 'green'}" id="srvDot_${i}"></span>
+            <span class="srv-status-dot ${getServerItemStatus(i, id)}" id="srvDot_${i}"></span>
             <span>${s.name}</span>
             ${s.isDefault ? '<span class="srv-default-badge">DEFAULT</span>' : ''}
           </div>
@@ -3005,11 +3035,62 @@ function buildServerTabs(id, type) {
 
   // Close dropdown on outside click
   bindServerDropdownOutsideListener();
+}
 
-  // Cache statuses from SERVERS definition (no CORS-blocked network check needed)
-  SERVERS.forEach((srv, i) => {
-    serverStatusCache[i] = srv.status || 'green';
-  });
+// initialize cache with default server statuses once
+SERVERS.forEach((srv, i) => {
+  if (serverStatusCache[i] == null) serverStatusCache[i] = srv.status || 'green';
+});
+
+function getFailedServerSet(mediaId) {
+  if (!mediaId) return new Set();
+  const key = String(mediaId);
+  const failed = serverFailureCache[key];
+  return new Set(Array.isArray(failed) ? failed : []);
+}
+
+function saveServerFailureCache() {
+  try {
+    localStorage.setItem('wipestream_server_failures', JSON.stringify(serverFailureCache));
+  } catch (e) {
+    console.warn('Could not save server failure cache', e);
+  }
+}
+
+function addServerFailure(mediaId, serverIdx) {
+  if (!mediaId || serverIdx == null) return;
+  const key = String(mediaId);
+  const failed = getFailedServerSet(mediaId);
+  failed.add(serverIdx);
+  serverFailureCache[key] = Array.from(failed);
+  saveServerFailureCache();
+}
+
+function removeServerFailure(mediaId, serverIdx) {
+  if (!mediaId || serverIdx == null) return;
+  const key = String(mediaId);
+  const failed = getFailedServerSet(mediaId);
+  if (!failed.has(serverIdx)) return;
+  failed.delete(serverIdx);
+  if (failed.size) serverFailureCache[key] = Array.from(failed);
+  else delete serverFailureCache[key];
+  saveServerFailureCache();
+}
+
+function chooseAvailableServer(preferredIdx, mediaId) {
+  const failed = getFailedServerSet(mediaId);
+  const total = SERVERS.length;
+  if (total === 0) return 0;
+  for (let offset = 0; offset < total; offset++) {
+    const idx = (preferredIdx + offset) % total;
+    if (!failed.has(idx)) return idx;
+  }
+  return preferredIdx;
+}
+
+function getServerItemStatus(idx, mediaId) {
+  const failed = getFailedServerSet(mediaId);
+  return failed.has(idx) ? 'red' : (serverStatusCache[idx] || 'green');
 }
 
 function toggleServerDropdown(e) {
@@ -3044,6 +3125,12 @@ function selectServerDropdown(idx, id, type) {
   if (panel) panel.classList.remove('open');
   if (btn) btn.classList.remove('open');
 
+  const actualIdx = chooseAvailableServer(idx, id);
+  if (actualIdx !== idx) {
+    showToast('Server ini pernah gagal untuk film ini. Memilih server lain secara otomatis.', 'warning');
+    idx = actualIdx;
+  }
+
   // Update active state
   document.querySelectorAll('.server-dropdown-item').forEach((el, i) => {
     el.classList.toggle('active', i === idx);
@@ -3056,7 +3143,7 @@ function selectServerDropdown(idx, id, type) {
   // Update active dot color based on server status
   const activeDot = btn ? btn.querySelector('.srv-active-dot') : null;
   if (activeDot) {
-    const status = serverStatusCache[idx] || 'green';
+    const status = getServerItemStatus(idx, id);
     activeDot.style.background = status === 'red' ? '#f87171' : '#4ade80';
     activeDot.style.boxShadow = status === 'red' ? '0 0 6px rgba(248,113,113,0.5)' : '0 0 6px rgba(74,222,128,0.7)';
   }
@@ -3186,10 +3273,64 @@ function getStreamUrl(id, type, serverIdx, season, episode) {
 }
 
 async function loadStream(id, type, serverIdx, season, episode) {
+  const mediaId = id || currentDetail?.id;
+  const chosenIdx = chooseAvailableServer(serverIdx, mediaId);
+  currentServerIdx = chosenIdx;
+
   const frame = document.getElementById('playerFrame');
-  frame.src = '';
-  const url = getStreamUrl(id, type, serverIdx, season, episode);
+  if (!frame) return;
+
+  frame.onload = null;
+  frame.onerror = null;
+  if (frame._serverTimeout) {
+    clearTimeout(frame._serverTimeout);
+    frame._serverTimeout = null;
+  }
+
+  const url = getStreamUrl(id, type, chosenIdx, season, episode);
   frame.src = url;
+
+  let settled = false;
+  const failServer = () => {
+    if (settled) return;
+    settled = true;
+    addServerFailure(mediaId, chosenIdx);
+    serverStatusCache[chosenIdx] = 'red';
+    buildServerTabs(id, type);
+
+    const nextIdx = chooseAvailableServer((chosenIdx + 1) % SERVERS.length, mediaId);
+    if (nextIdx === chosenIdx) {
+      showToast('Semua server gagal untuk film ini. Silakan coba lagi nanti.', 'error');
+      return;
+    }
+
+    showToast(`Server ${SERVERS[chosenIdx].name} gagal, mencoba ${SERVERS[nextIdx].name}...`, 'warning');
+    currentServerIdx = nextIdx;
+    loadStream(id, type, nextIdx, season, episode);
+  };
+
+  const successServer = () => {
+    if (settled) return;
+    settled = true;
+    removeServerFailure(mediaId, chosenIdx);
+    serverStatusCache[chosenIdx] = 'green';
+    buildServerTabs(id, type);
+  };
+
+  frame.onload = () => {
+    successServer();
+    if (frame._serverTimeout) { clearTimeout(frame._serverTimeout); frame._serverTimeout = null; }
+  };
+
+  frame.onerror = () => {
+    if (frame._serverTimeout) { clearTimeout(frame._serverTimeout); frame._serverTimeout = null; }
+    failServer();
+  };
+
+  frame._serverTimeout = setTimeout(() => {
+    frame._serverTimeout = null;
+    failServer();
+  }, 9000);
 }
 
 async function selectServer(idx, id, type) {
@@ -3197,6 +3338,66 @@ async function selectServer(idx, id, type) {
   // Update dropdown item active state (if dropdown exists)
   document.querySelectorAll('.server-dropdown-item').forEach((el, i) => el.classList.toggle('active', i === idx));
   await loadStream(id, type, idx, currentSeason, currentEpisode);
+}
+
+// ===== AD OVERLAY CLEANUP =====
+let __adCleanupObserver = null;
+let __adCleanupTimer = null;
+function isVisible(el) {
+  try { const r = el.getBoundingClientRect(); return r.width > 20 && r.height > 20 && r.bottom > 0 && r.top < (window.innerHeight || document.documentElement.clientHeight); } catch(e){return false}
+}
+
+function removeAdOverlaysOnce() {
+  try {
+    const nodes = Array.from(document.querySelectorAll('div,section,article,dialog'));
+    nodes.forEach(n => {
+      if (n.dataset.__adCleaned) return;
+      n.dataset.__adCleaned = '1';
+      if (!isVisible(n)) return;
+      const txt = (n.innerText || '').trim();
+      const low = txt.toLowerCase();
+      const hasAdWord = /\b(ad|ads|advert|sponsored)\b/i.test(low) || (n.querySelector && (n.querySelector('[class*=ad]') || n.querySelector('[id*=ad]')));
+      const hasContinue = /\b(continue|watch|play|stream)\b/i.test(low);
+      const img = n.querySelector && n.querySelector('img');
+      const style = window.getComputedStyle(n);
+      const z = parseInt(style.zIndex) || 0;
+      const bg = (style.backgroundColor || '').toLowerCase();
+      const whiteBg = bg.includes('rgb(255') || bg.includes('#fff');
+
+      // Heuristics: overlay with 'Ad' label OR white rounded modal with Continue button + thumbnail
+      const looksLikeModal = whiteBg && style.borderRadius && style.borderRadius !== '0px' && img && (n.querySelector('button') || /close/i.test(low));
+      if ((hasAdWord && hasContinue) || (hasAdWord && z > 100) || (looksLikeModal && hasContinue) || (hasAdWord && img && isVisible(n))) {
+        n.classList.add('ad-hidden');
+      }
+    });
+  } catch(e) { console.warn('ad cleanup failed', e); }
+}
+
+function startAdCleanupWatcher() {
+  if (!AD_CLEANUP_ENABLED) return;
+  // Run a few immediate passes first
+  removeAdOverlaysOnce();
+  clearInterval(__adCleanupTimer);
+  let runs = 0;
+  __adCleanupTimer = setInterval(() => {
+    removeAdOverlaysOnce();
+    runs++; if (runs > 2) clearInterval(__adCleanupTimer);
+  }, 500);
+
+  // Observe DOM for new overlays
+  if (__adCleanupObserver) return;
+  __adCleanupObserver = new MutationObserver(mutations => {
+    if (!mutations || mutations.length === 0) return;
+    // debounce
+    clearTimeout(window.__adCleanupDebounce);
+    window.__adCleanupDebounce = setTimeout(() => removeAdOverlaysOnce(), 200);
+  });
+  __adCleanupObserver.observe(document.body, { childList: true, subtree: true });
+}
+
+function stopAdCleanupWatcher() {
+  if (__adCleanupObserver) { __adCleanupObserver.disconnect(); __adCleanupObserver = null; }
+  clearInterval(__adCleanupTimer);
 }
 
 // FIX: Enhanced killTrailer - pause via YouTube postMessage API first, then clear src
@@ -3281,6 +3482,9 @@ async function openPlayer() {
   history.pushState({ view: 'player' }, '');
   NAV_STACK.push({ type: 'player', zIndex: Number(pv.style.zIndex) });
 
+  // Start ad overlay cleanup while player is active
+  try { startAdCleanupWatcher(); } catch(e) {}
+
   // Load stream
   await loadStream(id, type, 0, currentSeason, currentEpisode);
 }
@@ -3315,6 +3519,9 @@ function closePlayer(fromPopState = false) {
       break;
     }
   }
+
+  // Stop ad cleanup when player is closed
+  try { stopAdCleanupWatcher(); } catch(e) {}
 
   if (!fromPopState) {
     _navClosingFromButton = true;
@@ -3576,7 +3783,8 @@ async function loadMovies(p = 1) {
   if (movieYear) params.primary_release_year = movieYear;
   if (movieCountry) params.with_origin_country = movieCountry;
   const d = await api('/discover/movie', params);
-  document.getElementById('moviesGrid').innerHTML = d.results.map(f => filmCardHTML(f, 'movie')).join('');
+  const moviesGrid = document.getElementById('moviesGrid');
+  renderHtmlInBatches(moviesGrid, d.results.map(f => filmCardHTML(f, 'movie')));
   renderPagination('moviesPagination', p, d.total_pages, loadMovies);
 }
 
@@ -3587,21 +3795,24 @@ async function loadTV(p = 1) {
   if (tvCountry) params.with_origin_country = tvCountry;
   if (tvYear) params.first_air_date_year = tvYear;
   const d = await api('/discover/tv', params);
-  document.getElementById('tvGrid').innerHTML = d.results.map(f => filmCardHTML(f, 'tv')).join('');
+  const tvGrid = document.getElementById('tvGrid');
+  renderHtmlInBatches(tvGrid, d.results.map(f => filmCardHTML(f, 'tv')));
   renderPagination('tvPagination', p, d.total_pages, loadTV);
 }
 
 async function loadTrending(p = 1) {
   trendingPage = p;
   const d = await api('/trending/all/week', { page: p });
-  document.getElementById('trendingGrid').innerHTML = d.results.map(f => filmCardHTML(f, f.media_type || 'movie')).join('');
+  const trendingGrid = document.getElementById('trendingGrid');
+  renderHtmlInBatches(trendingGrid, d.results.map(f => filmCardHTML(f, f.media_type || 'movie')));
   renderPagination('trendingPagination', p, d.total_pages, loadTrending);
 }
 
 async function loadTopRated(p = 1) {
   topratedPage = p;
   const d = await api('/movie/top_rated', { page: p });
-  document.getElementById('topratedGrid').innerHTML = d.results.map(f => filmCardHTML(f, 'movie')).join('');
+  const topratedGrid = document.getElementById('topratedGrid');
+  renderHtmlInBatches(topratedGrid, d.results.map(f => filmCardHTML(f, 'movie')));
   renderPagination('topratedPagination', p, d.total_pages, loadTopRated);
 }
 
@@ -3681,7 +3892,7 @@ async function loadAnime(searchTerm = '', p = 1) {
     ...sortResults(tvResults).map(item => ({ ...item, _type: 'tv' }))
   ].sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
 
-  animeGrid.innerHTML = combined.slice(0, 40).map(item => filmCardHTML(item, item._type || 'movie')).join('');
+  renderHtmlInBatches(animeGrid, combined.slice(0, 40).map(item => filmCardHTML(item, item._type || 'movie')));
   if (animePagination) {
     renderPagination('animePagination', p, Math.min(totalPages, 500), (page) => loadAnime(query, page));
   }
@@ -4514,7 +4725,6 @@ function flagEmoji(region) {
 
 const LANG_KEY = 'wipestream_language';
 let currentLang = localStorage.getItem(LANG_KEY) || 'en';
-let currentRegion = LANGUAGES.find(l => l.code === currentLang)?.region || 'US';
 
 // API lang/region injection is handled directly in the api() function above
 
@@ -4697,7 +4907,6 @@ function getBrowserSupportInfo() {
   const isFirefox = /Firefox/i.test(userAgent) && !/Seamonkey/i.test(userAgent);
   const isEdge = /Edg(e|A|iOS)?/i.test(userAgent);
   const isOpera = /OPR|Opera/i.test(userAgent);
-  const isChromium = /Chrome|CriOS|Chromium/i.test(userAgent) && !isEdge && !isOpera;
   const mobileExtensionBrowser = /Kiwi|Yandex|Firefox/i.test(userAgent) && /Android|Mobile/i.test(userAgent);
   const supportsExtensions = !isMobile || mobileExtensionBrowser;
   const extensionLink = isFirefox
