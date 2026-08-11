@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>WipeStream — Watch Free Movies & TV</title>
 <meta name="description" content="WipeStream — Free movie and TV streaming discovery app powered by TMDB.">
 <meta name="theme-color" content="#0a0a0f">
@@ -39,7 +39,7 @@
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:auto}
-body{background:var(--bg);color:var(--text);font-family:var(--font-family);min-height:100vh;overflow-x:hidden}
+body{background:var(--bg);color:var(--text);font-family:var(--font-family);min-height:100vh;overflow-x:hidden;padding-top:env(safe-area-inset-top,0)}
 body::before{content:'';position:fixed;inset:0;z-index:-1;background-image:var(--wallpaper-url);background-size:cover;background-position:center;opacity:var(--wallpaper-opacity);pointer-events:none;transition:opacity 0.4s}
 a{text-decoration:none;color:inherit}
 button{cursor:pointer;border:none;background:none;color:inherit;font-family:inherit}
@@ -304,6 +304,7 @@ img{image-rendering:auto;-webkit-backface-visibility:hidden;backface-visibility:
 .film-info{padding:8px 2px 0}
 .film-title{font-size:0.8rem;font-weight:600;line-height:1.3;display:-webkit-box;line-clamp:2;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--text)}
 .film-year{font-size:0.72rem;color:var(--text3);margin-top:3px}
+.film-release-date{font-size:0.72rem;color:var(--accent);margin-top:4px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ===== GRID VIEW ===== */
 .grid-section{padding:24px}
@@ -826,7 +827,7 @@ body.ios-pseudo-fs.show-ui .player-view-bottom{bottom:0!important}
 
 /* ===== RESPONSIVE ===== */
 @media(max-width:768px){
-  .navbar{padding:0 12px;gap:6px;height:56px}
+  .navbar{padding:0 14px env(safe-area-inset-right,12px) 0 env(safe-area-inset-left,12px);gap:8px;height:56px}
   .nav-logo{font-size:1.05rem;gap:4px}
   .nav-logo svg{width:20px;height:20px}
   .nav-links{display:none}
@@ -843,16 +844,16 @@ body.ios-pseudo-fs.show-ui .player-view-bottom{bottom:0!important}
   .nav-settings-btn span{display:none}
   .nav-settings-btn{padding:6px}
   .bottom-nav{display:block}
-  .hero-content{padding:0 16px 60px;align-items:flex-start;text-align:left;justify-content:flex-end}
+  .hero-content{padding:0 env(safe-area-inset-right,16px) 64px env(safe-area-inset-left,16px);align-items:flex-start;text-align:left;justify-content:flex-end}
   .hero-title{max-width:100%;font-size:1.6rem;text-align:left;margin-left:0}
   .hero-meta{justify-content:flex-start}
   .hero-overview{max-width:100%;font-size:0.82rem;line-clamp:2;-webkit-line-clamp:2;text-align:left}
   .hero-actions{justify-content:flex-start;gap:8px}
-  .btn-play,.btn-info{padding:10px 20px;font-size:0.9rem}
+  .btn-play,.btn-info{padding:10px 18px;font-size:0.9rem}
   .section-header,.genre-header{padding:0 16px}
   .genre-row{padding:8px 16px 16px}
   .grid-section{padding:16px}
-  .main{padding-bottom:140px}
+  .main{padding-bottom:calc(140px + env(safe-area-inset-bottom, 0px))}
   .pagination{margin-bottom:16px}
   .detail-content{padding:0 16px 80px}
   .detail-main{flex-direction:column;align-items:center;text-align:center}
@@ -862,7 +863,7 @@ body.ios-pseudo-fs.show-ui .player-view-bottom{bottom:0!important}
   .actor-profile{flex-direction:column;align-items:center;text-align:center}
   .film-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
   .skeleton-card{width:130px}
-  .toast-container{bottom:90px;right:12px;left:12px}
+  .toast-container{bottom:calc(90px + env(safe-area-inset-bottom, 0px));right:12px;left:12px}
   #braveBanner{padding:10px 14px;gap:10px}
   .brave-sub{display:none}
   .brave-title{font-size:0.8rem}
@@ -1928,6 +1929,7 @@ const GENRES_HOME = [
 const HOME_SPECIAL_ROWS = [
   { id: 'trending-tv', name: 'Trending TV Series', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;color:var(--accent)"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>' },
   { id: 'popular-tv', name: 'Popular TV Series', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;color:var(--accent)"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>' },
+  { id: 'coming-soon', name: 'Coming Soon', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;color:var(--accent)"><path d="M8 2h8v4H8z"/><path d="M5 8h14v13H5z"/><path d="M16 12l-4 4-2-2"/></svg>' },
   { id: 'toprated-tv', name: 'Top Rated TV Series', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;color:var(--accent)"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>' },
 ];
 const SPECIAL_ROW_IDS = new Set(HOME_SPECIAL_ROWS.map(row => row.id));
@@ -1969,6 +1971,7 @@ async function loadGenreRows() {
   }
   loadSpecialRow('trending-tv');
   loadSpecialRow('popular-tv');
+  loadSpecialRow('coming-soon');
   loadSpecialRow('toprated-tv');
 
   // 2. Movie genre rows — lazy load via IntersectionObserver
@@ -2110,16 +2113,30 @@ async function loadSpecialRow(rowId) {
   if (rowId === 'trending-tv') firstRes = await api('/trending/tv/week', { page: 1 });
   else if (rowId === 'popular-tv') firstRes = await api('/tv/popular', { page: 1 });
   else if (rowId === 'toprated-tv') firstRes = await api('/tv/top_rated', { page: 1 });
+  else if (rowId === 'coming-soon') {
+    const today = new Date().toISOString().slice(0, 10);
+    firstRes = await api('/discover/movie', {
+      'primary_release_date.gte': today,
+      sort_by: 'primary_release_date.asc',
+      page: 1
+    });
+  }
   const row = document.getElementById(rowId);
   if (!row) return;
   try {
     const items = (firstRes.results || []).slice(0, SPECIAL_ROW_INITIAL_COUNT);
     row._seenIds = new Set(items.map(item => item.id));
-    row.dataset.endpoint = rowId === 'trending-tv' ? '/trending/tv/week' : rowId === 'popular-tv' ? '/tv/popular' : '/tv/top_rated';
-    row.dataset.mediaType = 'tv';
+    row.dataset.endpoint = rowId === 'trending-tv' ? '/trending/tv/week' : rowId === 'popular-tv' ? '/tv/popular' : rowId === 'toprated-tv' ? '/tv/top_rated' : '/discover/movie';
+    if (rowId === 'coming-soon') {
+      row.dataset.params = JSON.stringify({ 'primary_release_date.gte': new Date().toISOString().slice(0, 10), sort_by: 'primary_release_date.asc' });
+      row.dataset.mediaType = 'movie';
+    } else {
+      row.dataset.params = undefined;
+      row.dataset.mediaType = 'tv';
+    }
     row.dataset.nextPage = '2';
     row.dataset.reachedEnd = '0';
-    row.innerHTML = items.map(f => filmCardHTML(f, 'tv')).join('');
+    row.innerHTML = items.map(f => filmCardHTML(f, rowId === 'coming-soon' ? 'movie' : 'tv')).join('');
     row.scrollLeft = 0;
     animateRowCards(row);
     updateArrows(rowId);
@@ -2501,6 +2518,7 @@ function filmCardHTML(f, type) {
       <div class="film-info">
         <div class="film-title">${title}</div>
         <div class="film-year">${year}</div>
+        ${rel.releaseText ? `<div class="film-release-date">${rel.releaseText}</div>` : ''}
       </div>
     </div>
   `;
@@ -2661,32 +2679,41 @@ let _navClosingFromButton = false;
 
 window.onpopstate = function(event) {
   // If the UI was already closed by the '<' button, just clear the flag
-  // and don't do anything (the history entry was already consumed by history.back())
+  // and don't do anything (the history entry was already consumed by history.back()).
   if (_navClosingFromButton) {
     _navClosingFromButton = false;
     return;
   }
-  // FIX: Stop trailer on browser back navigation (hardware back button)
+  // Stop trailer on browser back navigation (hardware back button).
   killTrailer();
-  // Hardware back button (Android/browser) — close the TOP layer from NAV_STACK.
-  // Use NAV_STACK to determine what's on top (handles detail-on-top-of-actor case).
+
   const playerViewEl = document.getElementById('playerView');
   const isPlayerOpen = playerViewEl && playerViewEl.classList.contains('open');
+
+  // Close visible overlays in top-to-bottom order.
   if (playerVisible || isPlayerOpen) {
     closePlayer(true);
     return;
   }
-  // Close the topmost layer according to NAV_STACK
   if (NAV_STACK.length > 0) {
     const top = NAV_STACK[NAV_STACK.length - 1];
     if (top.type === 'detail') {
       closeDetail(true);
-    } else if (top.type === 'actor') {
-      closeActor(true);
+      return;
     }
+    if (top.type === 'actor') {
+      closeActor(true);
+      return;
+    }
+  }
+
+  // If state indicates a page change, restore that page.
+  if (event.state && event.state.view === 'page') {
+    showPage(event.state.page || 'home', true);
     return;
   }
-  // Fallback: no stack — close by DOM state
+
+  // Fallback: close by DOM state.
   if (document.getElementById('detailPage').classList.contains('open')) {
     closeDetail(true);
   } else if (document.getElementById('actorPage').classList.contains('open')) {
@@ -2925,11 +2952,8 @@ function toggleReview(bodyId, toggleId) {
 
 function closeDetail(fromPopState = false) {
   const detailEl = document.getElementById('detailPage');
-  // Guard: if already closed, do nothing (prevents double-close race condition)
   if (!detailEl.classList.contains('open')) return;
 
-  // Pop the topmost 'detail' entry from NAV_STACK (search from top, not just top-1)
-  // This handles edge cases where stack top might be mismatched
   for (let i = NAV_STACK.length - 1; i >= 0; i--) {
     if (NAV_STACK[i].type === 'detail') {
       NAV_STACK.splice(i, 1);
@@ -2937,7 +2961,6 @@ function closeDetail(fromPopState = false) {
     }
   }
 
-  // Close player view first if open
   const pv = document.getElementById('playerView');
   if (pv.classList.contains('open')) {
     pv.classList.remove('open');
@@ -2945,11 +2968,8 @@ function closeDetail(fromPopState = false) {
     playerVisible = false;
   }
 
-  // Close the detail page immediately (no waiting for onpopstate)
   detailEl.classList.remove('open');
-  // Reset z-index to base so it doesn't block actor page if actor is still open
   detailEl.style.zIndex = String(NAV_Z_BASE);
-  // Only restore body overflow if actor page is also closed
   const actorStillOpen = document.getElementById('actorPage').classList.contains('open');
   if (!actorStillOpen) {
     document.body.style.overflow = '';
@@ -2957,9 +2977,7 @@ function closeDetail(fromPopState = false) {
   killTrailer();
   playerVisible = false;
 
-  // Sync browser history: if called from '<' button (not from hardware back),
-  // set flag so onpopstate knows UI is already closed, then go back
-  if (!fromPopState) {
+  if (!fromPopState && history.state?.view === 'detail') {
     _navClosingFromButton = true;
     history.back();
   }
@@ -3523,7 +3541,7 @@ function closePlayer(fromPopState = false) {
   // Stop ad cleanup when player is closed
   try { stopAdCleanupWatcher(); } catch(e) {}
 
-  if (!fromPopState) {
+  if (!fromPopState && history.state?.view === 'player') {
     _navClosingFromButton = true;
     history.back();
   }
@@ -3735,7 +3753,7 @@ function toggleActorBio() {
 
 // ===== PAGES =====
 function showPage(page, fromPopState = false) {
-  if (page !== 'home' && !fromPopState) {
+  if (page !== 'home' && !fromPopState && currentPage !== page) {
     history.pushState({ view: 'page', page }, '');
   }
   // FIX BUG: Stop ALL media (trailer YouTube + player stream) on every page navigation
