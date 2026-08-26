@@ -178,6 +178,20 @@ img{display:block}
 .hero-rating{color:var(--accent);font-weight:700}
 .hero-overview{font-size:0.96rem;color:var(--text2);max-width:520px;line-height:1.7;margin-bottom:28px;display:-webkit-box;line-clamp:3;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+.catalog-stats{padding:18px 24px 0}
+.catalog-stats-inner{display:grid;grid-template-columns:repeat(2,minmax(140px,1fr));gap:14px;max-width:520px}
+.catalog-stat-card,.page-stat-card{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.catalog-stat-label,.page-stat-label{font-size:0.72rem;color:var(--text2);text-transform:uppercase;letter-spacing:0.08em}
+.catalog-stat-value,.page-stat-value{font-size:1.3rem;font-weight:800;color:var(--text)}
+.catalog-stat-icon,.page-stat-icon{width:32px;height:32px;border-radius:10px;background:rgba(245,197,24,0.12);display:grid;place-items:center;color:var(--accent)}
+.catalog-stat-icon svg,.page-stat-icon svg{width:16px;height:16px}
+.page-stat-row{display:grid;grid-template-columns:repeat(2,minmax(140px,1fr));gap:12px;max-width:420px;margin:0 0 18px}
+@media (max-width: 560px){
+  .catalog-stats{padding:12px 14px 0}
+  .catalog-stats-inner,.page-stat-row{grid-template-columns:1fr 1fr}
+  .catalog-stat-card,.page-stat-card{padding:12px 10px}
+  .catalog-stat-value,.page-stat-value{font-size:1.05rem}
+}
 /* FIX: Play button - add touch-action:manipulation to remove 300ms tap delay */
 .btn-play{display:flex;align-items:center;gap:8px;padding:14px 28px;background:var(--accent);color:#000;font-weight:700;font-size:1rem;border-radius:var(--radius);transition:var(--transition);touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .btn-play:hover,.btn-play:active{background:var(--accent2);transform:scale(1.03)}
@@ -1099,6 +1113,28 @@ body.ios-pseudo-fs.show-ui .player-view-bottom{bottom:0!important}
 
   <!-- HOME PAGE -->
   <div id="page-home">
+    <div class="catalog-stats" id="catalogStats">
+      <div class="catalog-stats-inner">
+        <div class="catalog-stat-card">
+          <div>
+            <div class="catalog-stat-label">Movies</div>
+            <div class="catalog-stat-value" id="catalogMoviesCount">0</div>
+          </div>
+          <div class="catalog-stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M8 2v4M16 2v4M2 10h20"/></svg>
+          </div>
+        </div>
+        <div class="catalog-stat-card">
+          <div>
+            <div class="catalog-stat-label">TV</div>
+            <div class="catalog-stat-value" id="catalogTvCount">0</div>
+          </div>
+          <div class="catalog-stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="15" rx="2"/><path d="M17 2l-5 5-5-5"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
     <div class="continue-section" id="continueSection" style="display:none">
       <div class="section-header">
         <h2 class="section-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7"/><polyline points="3 4 3 10 9 10"/><path d="M12 7v5l3 2"/></svg>Continue Watching</h2>
@@ -1115,6 +1151,17 @@ body.ios-pseudo-fs.show-ui .player-view-bottom{bottom:0!important}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px;height:20px;color:var(--accent)"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
         Movies
       </h2>
+      <div class="page-stat-row">
+        <div class="page-stat-card">
+          <div>
+            <div class="page-stat-label">Total Movies</div>
+            <div class="page-stat-value" id="moviesStatCount">0</div>
+          </div>
+          <div class="page-stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M8 2v4M16 2v4M2 10h20"/></svg>
+          </div>
+        </div>
+      </div>
       <div class="grid-filters">
         <select class="filter-select" id="movieGenreFilter" onchange="applyMovieFilters()">
           <option value="">All Genres</option>
@@ -1177,6 +1224,17 @@ body.ios-pseudo-fs.show-ui .player-view-bottom{bottom:0!important}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px;height:20px;color:var(--accent)"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>
         TV Series
       </h2>
+      <div class="page-stat-row">
+        <div class="page-stat-card">
+          <div>
+            <div class="page-stat-label">Total TV</div>
+            <div class="page-stat-value" id="tvStatCount">0</div>
+          </div>
+          <div class="page-stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="15" rx="2"/><path d="M17 2l-5 5-5-5"/></svg>
+          </div>
+        </div>
+      </div>
       <div class="grid-filters">
         <select class="filter-select" id="tvGenreFilter" onchange="applyTVFilters()">
           <option value="">All Genres</option>
@@ -1238,6 +1296,17 @@ body.ios-pseudo-fs.show-ui .player-view-bottom{bottom:0!important}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px;height:20px;color:var(--accent)"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M12 3v18"/><path d="M6 8l6 3 6-3"/></svg>
         Anime
       </h2>
+      <div class="page-stat-row">
+        <div class="page-stat-card">
+          <div>
+            <div class="page-stat-label">Total Anime</div>
+            <div class="page-stat-value" id="animeStatCount">0</div>
+          </div>
+          <div class="page-stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M12 3v18"/><path d="M6 8l6 3 6-3"/></svg>
+          </div>
+        </div>
+      </div>
       <div class="grid-filters" style="margin-bottom:18px;flex-wrap:wrap">
         <div class="anime-search-wrap">
           <input class="filter-select" id="animeSearchInput" type="text" placeholder="Search anime...">
@@ -1686,6 +1755,7 @@ const NAV_STACK = [];
 const NAV_Z_BASE = 2000;
 const NAV_Z_STEP = 2000;
 let watchlist = JSON.parse(localStorage.getItem('wipestream_wl') || '[]');
+let heroStats = { movies: 0, tv: 0 };
 let moviePage = 1, tvPage = 1, trendingPage = 1, topratedPage = 1, searchPage = 1;
 let serverDropdownListenerBound = false;
 let searchQuery = '';
@@ -1840,10 +1910,23 @@ function populateYearFilter() {
 }
 
 // ===== HERO =====
+function formatCatalogNumber(value) {
+  if (!Number.isFinite(value) || value <= 0) return '0';
+  return new Intl.NumberFormat('en-US').format(Math.round(value));
+}
+
 async function loadHero() {
   try {
-    const d = await api('/trending/movie/week');
-    heroFilms = (d.results || []).slice(0, 6);
+    const [trendingRes, moviesRes, tvRes] = await Promise.all([
+      api('/trending/movie/week'),
+      api('/discover/movie', { page: 1, sort_by: 'popularity.desc' }),
+      api('/discover/tv', { page: 1, sort_by: 'popularity.desc' })
+    ]);
+    heroFilms = (trendingRes.results || []).slice(0, 6);
+    heroStats = {
+      movies: Number(moviesRes.total_results || 0),
+      tv: Number(tvRes.total_results || 0)
+    };
     if (heroFilms.length === 0) {
       document.getElementById('heroSection').style.display = 'none';
       return;
@@ -1876,6 +1959,10 @@ function setHero(idx) {
     <span class="hero-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>${(f.release_date||'').slice(0,4)}</span>
     <span class="hero-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>${(f.genre_ids||[]).slice(0,2).map(id=>genreMap[id]).filter(Boolean).join(', ')}</span>
   `;
+  const moviesCount = document.getElementById('catalogMoviesCount');
+  const tvCount = document.getElementById('catalogTvCount');
+  if (moviesCount) moviesCount.textContent = formatCatalogNumber(heroStats.movies);
+  if (tvCount) tvCount.textContent = formatCatalogNumber(heroStats.tv);
   document.querySelectorAll('.hero-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
   document.getElementById('heroPlayBtn').onclick = () => openDetail(f.id, 'movie', true);
   document.getElementById('heroInfoBtn').onclick = () => openDetail(f.id, 'movie', false);
@@ -4014,6 +4101,7 @@ function showGridSkeleton(grid, count = 12) {
 async function loadMovies(p = 1) {
   moviePage = p;
   const moviesGrid = document.getElementById('moviesGrid');
+  const moviesStat = document.getElementById('moviesStatCount');
   showGridSkeleton(moviesGrid);
   const params = { sort_by: movieSort, page: p };
   if (movieGenre) params.with_genres = movieGenre;
@@ -4025,6 +4113,7 @@ async function loadMovies(p = 1) {
     params['vote_average.lte'] = Math.min(10, rating + 0.99);
   }
   const d = await api('/discover/movie', params);
+  if (moviesStat) moviesStat.textContent = formatCatalogNumber(d.total_results || 0);
   // Now Showing: only films whose release date is today or in the past.
   const releasedMovies = (d.results || []).filter(f => isFilmReleased(f.release_date));
   renderHtmlInBatches(moviesGrid, releasedMovies.map(f => filmCardHTML(f, 'movie')));
@@ -4034,6 +4123,7 @@ async function loadMovies(p = 1) {
 async function loadTV(p = 1) {
   tvPage = p;
   const tvGrid = document.getElementById('tvGrid');
+  const tvStat = document.getElementById('tvStatCount');
   showGridSkeleton(tvGrid);
   const params = { sort_by: tvSort, page: p };
   if (tvGenre) params.with_genres = tvGenre;
@@ -4045,6 +4135,7 @@ async function loadTV(p = 1) {
     params['vote_average.lte'] = Math.min(10, rating + 0.99);
   }
   const d = await api('/discover/tv', params);
+  if (tvStat) tvStat.textContent = formatCatalogNumber(d.total_results || 0);
   // Now Showing: only titles whose first-air date is today or in the past.
   const releasedTv = (d.results || []).filter(f => isFilmReleased(f.first_air_date));
   renderHtmlInBatches(tvGrid, releasedTv.map(f => filmCardHTML(f, 'tv')));
@@ -4076,6 +4167,7 @@ async function loadTopRated(p = 1) {
 async function loadAnime(searchTerm = '', p = 1) {
   const animeGrid = document.getElementById('animeGrid');
   const animePagination = document.getElementById('animePagination');
+  const animeStat = document.getElementById('animeStatCount');
   if (!animeGrid) return;
   showGridSkeleton(animeGrid);
 
@@ -4085,6 +4177,8 @@ async function loadAnime(searchTerm = '', p = 1) {
 
   let movieResults = [];
   let tvResults = [];
+  let movieTotal = 0;
+  let tvTotal = 0;
   let totalPages = 1;
 
   if (query) {
@@ -4094,6 +4188,8 @@ async function loadAnime(searchTerm = '', p = 1) {
     ]);
     movieResults = (movieRes.results || []).filter(item => (item.genre_ids || []).includes(16));
     tvResults = (tvRes.results || []).filter(item => (item.genre_ids || []).includes(16));
+    movieTotal = Number(movieRes.total_results || 0);
+    tvTotal = Number(tvRes.total_results || 0);
     totalPages = Math.max(movieRes.total_pages || 1, tvRes.total_pages || 1);
   } else {
     const movieParams = {
@@ -4129,6 +4225,8 @@ async function loadAnime(searchTerm = '', p = 1) {
     ]);
     movieResults = movieRes.results || [];
     tvResults = tvRes.results || [];
+    movieTotal = Number(movieRes.total_results || 0);
+    tvTotal = Number(tvRes.total_results || 0);
     totalPages = Math.max(movieRes.total_pages || 1, tvRes.total_pages || 1);
   }
 
@@ -4145,6 +4243,11 @@ async function loadAnime(searchTerm = '', p = 1) {
     const maximumRating = Math.min(10, minimumRating + 0.99);
     movieResults = movieResults.filter(item => (item.vote_average || 0) >= minimumRating && (item.vote_average || 0) <= maximumRating);
     tvResults = tvResults.filter(item => (item.vote_average || 0) >= minimumRating && (item.vote_average || 0) <= maximumRating);
+  }
+
+  if (animeStat) {
+    const filteredTotal = Number(movieTotal || 0) + Number(tvTotal || 0);
+    animeStat.textContent = formatCatalogNumber(filteredTotal);
   }
 
   const sortResults = (items) => {
