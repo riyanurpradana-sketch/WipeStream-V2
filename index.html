@@ -1450,6 +1450,54 @@ body.ios-pseudo-fs.show-ui .player-view-bottom{bottom:0!important}
       <div class="settings-section-body">
         <div style="margin-bottom:12px;font-size:0.8rem;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.05em" id="stThemePresets">Theme Presets</div>
         <div class="theme-presets-grid" id="themePresetsGrid"></div>
+
+        <div class="settings-row" style="margin-top:18px;flex-wrap:wrap;gap:16px;">
+          <div class="settings-row-label" style="flex:1;min-width:220px;">
+            <span id="stFont">Font Family</span>
+            <small id="stFontDesc">Choose your preferred font</small>
+          </div>
+          <select id="fontSelect" class="settings-select" onchange="applyFont(this.value)" style="min-width:220px;">
+            <option value="system">System Default</option>
+            <option value="sans">Segoe UI / Sans</option>
+            <option value="arial">Arial</option>
+            <option value="helvetica">Helvetica</option>
+            <option value="verdana">Verdana</option>
+            <option value="tahoma">Tahoma</option>
+            <option value="trebuchet">Trebuchet MS</option>
+            <option value="georgia">Georgia</option>
+            <option value="times">Times New Roman</option>
+            <option value="garamond">Garamond</option>
+            <option value="palatino">Palatino Linotype</option>
+            <option value="courier">Courier New</option>
+            <option value="lucida">Lucida Console</option>
+            <option value="impact">Impact</option>
+            <option value="comic">Comic Sans MS</option>
+            <option value="inter">Inter</option>
+            <option value="roboto">Roboto</option>
+            <option value="poppins">Poppins</option>
+            <option value="montserrat">Montserrat</option>
+            <option value="opensans">Open Sans</option>
+            <option value="nunito">Nunito</option>
+            <option value="lato">Lato</option>
+            <option value="raleway">Raleway</option>
+            <option value="merriweather">Merriweather</option>
+            <option value="playfair">Playfair Display</option>
+            <option value="ubuntu">Ubuntu</option>
+            <option value="oswald">Oswald</option>
+            <option value="fira">Fira Code</option>
+            <option value="mono">Monospace</option>
+            <option value="dancing">Dancing Script</option>
+            <option value="pacifico">Pacifico</option>
+            <option value="caveat">Caveat</option>
+            <option value="lobster">Lobster</option>
+            <option value="satisfy">Satisfy</option>
+            <option value="greatvibes">Great Vibes</option>
+            <option value="indieflower">Indie Flower</option>
+            <option value="permanentmarker">Permanent Marker</option>
+            <option value="kalam">Kalam</option>
+            <option value="kaushan">Kaushan Script</option>
+          </select>
+        </div>
       </div>
     </div>
 
@@ -5022,17 +5070,53 @@ function renderThemePresets() {
 // --- FONT ---
 const FONT_MAP = {
   system: "'Segoe UI',system-ui,-apple-system,sans-serif",
+  sans: "'Segoe UI',Tahoma,Arial,sans-serif",
+  arial: "Arial,'Helvetica Neue',Helvetica,sans-serif",
+  helvetica: "'Helvetica Neue',Helvetica,Arial,sans-serif",
+  verdana: "Verdana,Arial,sans-serif",
+  tahoma: "Tahoma,Segoe UI,sans-serif",
+  trebuchet: "'Trebuchet MS',Tahoma,sans-serif",
+  georgia: "Georgia,serif",
+  times: "'Times New Roman',Times,serif",
+  garamond: "Garamond,'Times New Roman',serif",
+  palatino: "'Palatino Linotype','Book Antiqua',Palatino,serif",
+  courier: "'Courier New',Courier,monospace",
+  lucida: "'Lucida Console','Courier New',monospace",
+  impact: "Impact,Haettenschweiler,'Arial Black',sans-serif",
+  comic: "'Comic Sans MS','Marker Felt',cursive",
   inter: "'Inter',sans-serif",
   roboto: "'Roboto',sans-serif",
   poppins: "'Poppins',sans-serif",
   montserrat: "'Montserrat',sans-serif",
+  opensans: "'Open Sans',sans-serif",
   nunito: "'Nunito',sans-serif",
   lato: "'Lato',sans-serif",
-  opensans: "'Open Sans',sans-serif",
   raleway: "'Raleway',sans-serif",
-  firacode: "'Fira Code',monospace"
+  merriweather: "'Merriweather',serif",
+  playfair: "'Playfair Display',serif",
+  ubuntu: "'Ubuntu',sans-serif",
+  oswald: "'Oswald',sans-serif",
+  fira: "'Fira Code',monospace",
+  mono: "'SFMono-Regular','Consolas','Liberation Mono',monospace",
+  dancing: "'Dancing Script',cursive",
+  pacifico: "'Pacifico',cursive",
+  caveat: "'Caveat',cursive",
+  lobster: "'Lobster',cursive",
+  satisfy: "'Satisfy',cursive",
+  greatvibes: "'Great Vibes',cursive",
+  indieflower: "'Indie Flower',cursive",
+  permanentmarker: "'Permanent Marker',cursive",
+  kalam: "'Kalam',cursive",
+  kaushan: "'Kaushan Script',cursive"
 };
-const FONT_GFONTS = { inter:'Inter', roboto:'Roboto', poppins:'Poppins', montserrat:'Montserrat', nunito:'Nunito', lato:'Lato', opensans:'Open+Sans', raleway:'Raleway', firacode:'Fira+Code' };
+const FONT_GFONTS = {
+  inter:'Inter', roboto:'Roboto', poppins:'Poppins', montserrat:'Montserrat', nunito:'Nunito',
+  lato:'Lato', opensans:'Open+Sans', raleway:'Raleway', merriweather:'Merriweather',
+  playfair:'Playfair+Display', ubuntu:'Ubuntu', oswald:'Oswald', fira:'Fira+Code',
+  dancing:'Dancing+Script', pacifico:'Pacifico', caveat:'Caveat', lobster:'Lobster',
+  satisfy:'Satisfy', greatvibes:'Great+Vibes', indieflower:'Indie+Flower',
+  permanentmarker:'Permanent+Marker', kalam:'Kalam', kaushan:'Kaushan+Script'
+};
 
 function loadGFont(key) {
   if (!FONT_GFONTS[key]) return;
